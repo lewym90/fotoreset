@@ -1,5 +1,5 @@
 /* Foto Reset – service worker: apka działa bez internetu. Niczego nie wysyła. */
-const CACHE = 'fotoreset-0.1.0';
+const CACHE = 'fotoreset-0.2.0';
 const FILES = [
   './', 'index.html', 'styles.css', 'app.js', 'zip.js', 'manifest.webmanifest',
   'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/maskable-512.png',

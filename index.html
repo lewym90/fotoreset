@@ -18,12 +18,13 @@
 </head>
 <body>
 <canvas id="dust" aria-hidden="true"></canvas>
+<input type="file" id="file-zip" accept=".zip,application/zip" hidden>
 
 <main id="app">
 
   <!-- ============ START ============ -->
   <section class="view is-active" id="view-home">
-    <div class="hero">
+    <div class="hero" id="hero">
       <div class="aperture" id="aperture">
         <div class="halo"></div>
         <img class="logo" src="icons/logo.png" alt="">
@@ -31,93 +32,60 @@
       </div>
       <h1 class="brand"><span>Foto</span> <span>Reset</span></h1>
       <p class="tagline">Prywatne porządki w twojej galerii</p>
-      <div class="seal">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.4L12 2.5Z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg>
-        Zdjęcia nie opuszczają telefonu
+    </div>
+
+    <!-- brak danych -->
+    <div id="empty">
+      <section class="card cta">
+        <h2>Wczytaj całą galerię</h2>
+        <p class="lead">Jeden skrót zbiera wszystkie zdjęcia naraz. Apka sama je przeanalizuje i zapamięta.</p>
+        <button class="btn btn-gold btn-wide" id="btn-export"><span>Wczytaj galerię</span></button>
+        <p class="small">Gdy pojawi się powiadomienie „Galeria gotowa”, wróć tutaj i stuknij:</p>
+        <label class="btn btn-ghost btn-wide" for="file-zip">Otwórz plik galerii</label>
+      </section>
+      <button class="link-row" data-go="guide">
+        <span class="lr-ico">1×</span>
+        <span class="lr-txt"><b>Pierwszy raz?</b> Utwórz dwa skróty (jednorazowo)</span>
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- są dane -->
+    <div id="dash" hidden>
+      <div class="summary">
+        <div class="sum-big" id="sum-count">0</div>
+        <div class="sum-sub" id="sum-sub">zdjęć w galerii</div>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="dash-tools">
+        <button class="btn btn-ghost btn-sm" id="btn-reload"><span>Wczytaj galerię od nowa</span></button>
+        <button class="btn btn-ghost btn-sm" data-go="guide"><span>Instrukcja skrótów</span></button>
       </div>
     </div>
 
-    <section class="card stage">
-      <div class="eyebrow"><span class="dot"></span>Etap 1 · Test połączenia</div>
-      <h2>Sprawdzamy, czy apka i skróty trafiają dokładnie w te same zdjęcia</h2>
-      <p class="lead">Nic nie zostanie usunięte. Skrót testowy w ogóle nie ma akcji usuwania.</p>
-
-      <ol class="steps">
-        <li>
-          <span class="num">1</span>
-          <div class="step-body">
-            <h3>Utwórz dwa skróty</h3>
-            <p>Jednorazowo, około 15 minut. Wszystko rozpisane krok po kroku.</p>
-            <button class="btn btn-ghost" data-go="guide">Instrukcja krok po kroku</button>
-          </div>
-        </li>
-        <li>
-          <span class="num">2</span>
-          <div class="step-body">
-            <h3>Pobierz paczkę</h3>
-            <p>Skrót przygotuje 200 najstarszych zdjęć jako małe podglądy i zapisze je w folderze <em>Na moim iPhonie</em>.</p>
-            <button class="btn btn-gold" id="btn-export"><span>Pobierz paczkę</span></button>
-          </div>
-        </li>
-        <li>
-          <span class="num">3</span>
-          <div class="step-body">
-            <h3>Wczytaj paczkę</h3>
-            <p>Gdy zobaczysz powiadomienie „Paczka gotowa”, wróć tutaj i wybierz plik <em>paczka.zip</em>.</p>
-            <label class="btn btn-ghost" for="file-zip">Wczytaj paczkę</label>
-            <input type="file" id="file-zip" accept=".zip,application/zip" hidden>
-          </div>
-        </li>
-        <li>
-          <span class="num">4</span>
-          <div class="step-body">
-            <h3>Zaznacz kilka zdjęć i sprawdź</h3>
-            <p>Wybierz około 5 zdjęć z różnych miejsc paczki. Skrót musi pokazać dokładnie te same.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="card privacy">
-      <h3 class="card-title">Prywatność</h3>
-      <ul class="facts">
-        <li><b>Bez serwera.</b> Apka nie ma żadnego zaplecza w internecie. Wszystko liczy telefon.</li>
-        <li><b>Internet zablokowany.</b> Apka ma wbudowaną blokadę: przeglądarka nie pozwoli jej niczego wysłać na zewnątrz.</li>
-        <li><b>Paczka tylko w telefonie.</b> Plik leży w folderze <em>Na moim iPhonie</em>, poza iCloud.</li>
-      </ul>
-    </section>
-
-    <p class="foot">Foto Reset · wersja testowa <span id="ver"></span></p>
+    <div class="seal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.4L12 2.5Z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg>
+      Wszystko w telefonie · internet zablokowany
+    </div>
+    <p class="foot">Foto Reset <span id="ver"></span></p>
   </section>
 
-  <!-- ============ PACZKA ============ -->
-  <section class="view" id="view-batch">
+  <!-- ============ KATEGORIA ============ -->
+  <section class="view" id="view-cat">
     <header class="bar">
       <button class="icon-btn" data-go="home" aria-label="Wróć">
         <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
       <div class="bar-title">
-        <h2>Paczka</h2>
-        <p id="batch-sub">—</p>
+        <h2 id="cat-title">—</h2>
+        <p id="cat-sub">—</p>
       </div>
-      <label class="icon-btn" for="file-zip" aria-label="Wczytaj inną paczkę">
-        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-      </label>
+      <button class="icon-btn" id="btn-toggle-all" aria-label="Zaznacz lub odznacz wszystko">
+        <svg viewBox="0 0 24 24"><path d="M4 12.5l4.5 4.5L20 6"/></svg>
+      </button>
     </header>
-
-    <div class="diag" id="diag" hidden></div>
-
-    <p class="hint" id="batch-hint">Stuknij zdjęcia, żeby je zaznaczyć. Najlepiej 5 sztuk: z początku, środka i końca paczki.</p>
-
-    <div id="grid"></div>
-
-    <div class="dock" id="dock">
-      <div class="dock-info">
-        <span class="dock-count" id="sel-count">0</span>
-        <span class="dock-label" id="sel-label">zaznaczonych</span>
-      </div>
-      <button class="btn btn-gold" id="btn-check" disabled><span>Sprawdź w skrócie</span></button>
-    </div>
+    <p class="hint" id="cat-hint"></p>
+    <div id="cat-grid"></div>
   </section>
 
   <!-- ============ INSTRUKCJA ============ -->
@@ -128,92 +96,77 @@
       </button>
       <div class="bar-title">
         <h2>Instrukcja</h2>
-        <p>Dwa skróty · jednorazowo</p>
+        <p>Dwa skróty · tylko raz</p>
       </div>
       <span class="icon-btn ghost-slot"></span>
     </header>
 
     <div class="guide">
-      <p class="g-intro">Każdą akcję dodajesz tak: w edytorze skrótu stukasz pole wyszukiwania na dole, wpisujesz słowo z <span class="kw">złotej etykiety</span> i stukasz akcję o podanej nazwie. Niebieskie pola w akcjach to zmienne: stukasz pole i wybierasz zmienną z listy nad klawiaturą albo z menu „Wybierz zmienną”.</p>
+      <p class="g-intro">Robisz to tylko raz. Akcję dodajesz tak: na dole edytora skrótu stukasz pole wyszukiwania, wpisujesz słowo ze <span class="kw">złotej etykiety</span> i stukasz akcję o podanej nazwie. Niebieskie pola to zmienne: stukasz pole i wybierasz zmienną z paska nad klawiaturą albo z „Wybierz zmienną”.</p>
 
       <details class="g-block" open>
-        <summary><span class="g-tag">Przed startem</span>Folder na paczkę</summary>
+        <summary><span class="g-tag">Przed startem</span>Folder na galerię</summary>
         <ol class="g-steps">
-          <li>Otwórz apkę <b>Pliki</b> i stuknij <b>Przeglądaj</b> na dole.</li>
-          <li>Wejdź w <b>Na moim iPhonie</b>. Nie w iCloud Drive, bo ten folder ma zostać tylko w telefonie.</li>
-          <li>Przytrzymaj palec na pustym miejscu i wybierz <b>Nowy folder</b>.</li>
-          <li>Nazwij go <code>Foto Reset</code> i stuknij <b>Gotowe</b>.</li>
+          <li>Otwórz apkę <b>Pliki</b>, stuknij <b>Przeglądaj</b> i wejdź w <b>Na moim iPhonie</b>. Nie w iCloud Drive, bo plik ma zostać tylko w telefonie.</li>
+          <li>Przytrzymaj palec na pustym miejscu, wybierz <b>Nowy folder</b>, nazwij go <code>Foto Reset</code>.</li>
         </ol>
       </details>
 
       <details class="g-block">
         <summary><span class="g-tag">Skrót 1</span>Foto Reset Paczka</summary>
         <ol class="g-steps">
-          <li>Otwórz apkę <b>Skróty</b>, zakładka <b>Skróty</b> na dole, i stuknij <b>+</b> w prawym górnym rogu.</li>
-          <li>Stuknij nazwę na samej górze (np. „Nowy skrót”), wybierz <b>Zmień nazwę</b> i wpisz dokładnie: <code>Foto Reset Paczka</code>. Wielkość liter i spacje muszą się zgadzać.</li>
-          <li><span class="kw">słownik</span> Dodaj <b>Pobierz słownik z wejścia</b>. Jeżeli w akcji nie stoi „Wejście skrótu”, stuknij to pole i je wybierz.</li>
-          <li><span class="kw">wartość słownika</span> Dodaj <b>Pobierz wartość słownika</b>. Ustaw: Pobierz <b>Wartość</b> dla klucza <code>od</code> w <b>Słownik</b>.</li>
-          <li><span class="kw">znajdź zdjęcia</span> Dodaj <b>Znajdź zdjęcia</b> i stuknij <b>Dodaj filtr</b>.
-            <ul>
-              <li>Pierwszy filtr ustaw na: <b>Typ nośnika</b> · <b>jest</b> · <b>Obrazek</b>.</li>
-              <li>Stuknij <b>Dodaj filtr</b> jeszcze raz. Drugi filtr: <b>Data utworzenia</b> · <b>jest po</b>. Stuknij pole daty i wybierz zmienną <b>Wartość słownika</b>.</li>
-              <li>Nad filtrami ma być <b>Wszystkie</b> (nie „Którekolwiek”).</li>
-              <li><b>Sortuj według:</b> Data utworzenia. <b>Kolejność:</b> Najstarsze najpierw.</li>
-              <li><b>Ogranicz:</b> włącz. <b>Pobierz:</b> <code>200</code> zdjęć.</li>
-            </ul>
-          </li>
-          <li><span class="kw">powtórz</span> Dodaj <b>Powtórz z każdym</b> z <b>Zdjęcia</b>. Pojawią się dwie belki: „Powtórz z każdym” i „Koniec powtarzania”. Kolejne akcje, aż do „Ustaw nazwę”, mają się znaleźć <b>między nimi</b>. Jeśli któraś wskoczy pod spód, przeciągnij ją palcem do środka.</li>
-          <li><span class="kw">formatuj datę</span> Dodaj <b>Formatuj datę</b>. Stuknij pole daty i wybierz <b>Element powtórzenia</b>. Potem stuknij ten niebieski kafelek jeszcze raz i z listy wybierz <b>Data utworzenia</b>. Stuknij strzałkę rozwijania, ustaw <b>Format daty: Własny</b> i w polu formatu wpisz dokładnie: <code>yyyyMMdd-HHmmss</code></li>
-          <li><span class="kw">szczegóły</span> Dodaj <b>Pobierz szczegóły obrazków</b>. Ustaw: Pobierz <b>Szerokość</b> z <b>Element powtórzenia</b>.</li>
-          <li><span class="kw">ustaw zmienną</span> Dodaj <b>Ustaw zmienną</b>. Nazwa: <code>Szer</code>. Wartość: wynik poprzedniej akcji (<b>Szczegóły obrazków</b>).</li>
-          <li><span class="kw">szczegóły</span> Znowu <b>Pobierz szczegóły obrazków</b>. Tym razem: <b>Wysokość</b> z <b>Element powtórzenia</b>.</li>
-          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>. Nazwa: <code>Wys</code>. Wartość: wynik poprzedniej akcji.</li>
-          <li><span class="kw">rozmiar</span> Dodaj <b>Zmień rozmiar obrazka</b>. Obrazek: <b>Element powtórzenia</b>. Szerokość: <code>640</code>. Wysokość: <b>Automatycznie</b> (zostaw puste).</li>
-          <li><span class="kw">konwertuj</span> Dodaj <b>Konwertuj obraz</b>. Ma konwertować wynik zmiany rozmiaru na <b>JPEG</b>. Rozwiń strzałką: <b>Jakość</b> około 70%, <b>Zachowaj metadane</b> wyłącz.</li>
-          <li><span class="kw">nazwę</span> Dodaj <b>Ustaw nazwę</b> dla skonwertowanego obrazu. W polu nazwy złóż po kolei, bez spacji:<br>
-            zmienna <b>Indeks powtórzenia</b>, znak <code>_</code>, zmienna <b>Sformatowana data</b>, znak <code>_</code>, zmienna <b>Szer</b>, litera <code>x</code>, zmienna <b>Wys</b>.<br>
-            Całość ma wyglądać tak: <span class="formula">[Indeks powtórzenia]_[Sformatowana data]_[Szer]x[Wys]</span>. Bez „.jpg” na końcu.</li>
-          <li class="g-note">Od tej akcji wszystko idzie już <b>pod</b> belką „Koniec powtarzania”.</li>
-          <li><span class="kw">archiwum</span> Dodaj <b>Utwórz archiwum</b>. Z: <b>Wyniki powtarzania</b>. Format: <b>.zip</b>. Nazwa: <code>paczka</code>.</li>
-          <li><span class="kw">zachowaj</span> Dodaj <b>Zachowaj plik</b> z <b>Archiwum</b>. Rozwiń strzałką i wyłącz <b>Pytaj o miejsce zachowania</b>. Stuknij folder docelowy, przejdź do <b>Na moim iPhonie → Foto Reset</b>. Włącz <b>Nadpisz, jeśli plik istnieje</b>.</li>
-          <li><span class="kw">powiadomienie</span> Dodaj <b>Pokaż powiadomienie</b> z tekstem: <code>Paczka gotowa – wróć do Foto Reset</code></li>
-          <li>Stuknij <b>Gotowe</b> w prawym górnym rogu.</li>
+          <li>W apce <b>Skróty</b> stuknij <b>+</b>. Stuknij nazwę na górze → <b>Zmień nazwę</b> → wpisz dokładnie: <code>Foto Reset Paczka</code></li>
+          <li><span class="kw">znajdź zdjęcia</span> Dodaj <b>Znajdź zdjęcia</b>. Stuknij <b>Dodaj filtr</b> i ustaw: <b>Typ nośnika</b> · <b>jest</b> · <b>Obrazek</b>. <b>Sortuj według:</b> Data utworzenia, <b>Kolejność:</b> Najstarsze najpierw. <b>Ogranicz</b> zostaw wyłączone.</li>
+          <li><span class="kw">powtórz</span> Dodaj <b>Powtórz z każdym</b> z <b>Zdjęcia</b>. Kolejne akcje (aż do „Ustaw nazwę”) mają być <b>między</b> „Powtórz z każdym” a „Koniec powtarzania”.</li>
+          <li><span class="kw">formatuj datę</span> <b>Formatuj datę</b>: stuknij pole daty → <b>Element powtórzenia</b>, stuknij kafelek jeszcze raz → <b>Data utworzenia</b>. Rozwiń strzałką: <b>Format daty: Własny</b>, wpisz <code>yyyyMMdd-HHmmss</code></li>
+          <li><span class="kw">szczegóły</span> <b>Pobierz szczegóły obrazków</b>: <b>Szerokość</b> z <b>Element powtórzenia</b>.</li>
+          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: nazwa <code>Szer</code>, wartość: wynik poprzedniej akcji.</li>
+          <li><span class="kw">szczegóły</span> <b>Pobierz szczegóły obrazków</b>: <b>Wysokość</b> z <b>Element powtórzenia</b>.</li>
+          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: nazwa <code>Wys</code>, wartość: wynik poprzedniej akcji.</li>
+          <li><span class="kw">rozmiar</span> <b>Zmień rozmiar obrazka</b>: <b>Element powtórzenia</b>, szerokość <code>300</code>, wysokość <b>Automatycznie</b>.</li>
+          <li><span class="kw">konwertuj</span> <b>Konwertuj obraz</b>: wynik zmiany rozmiaru na <b>JPEG</b>. Rozwiń: <b>Jakość</b> około 50%, <b>Zachowaj metadane</b> wyłącz.</li>
+          <li><span class="kw">nazwę</span> <b>Ustaw nazwę</b> skonwertowanego obrazu. W polu nazwy, bez spacji: <span class="formula">[Indeks powtórzenia]_[Sformatowana data]_[Szer]x[Wys]</span>. W nawiasach wstaw zmienne, a znaki <code>_</code> i literę <code>x</code> wpisz z klawiatury.</li>
+          <li class="g-note">Dalej już <b>pod</b> belką „Koniec powtarzania”.</li>
+          <li><span class="kw">archiwum</span> <b>Utwórz archiwum</b>: z <b>Wyniki powtarzania</b>, format <b>.zip</b>, nazwa <code>galeria</code>.</li>
+          <li><span class="kw">zachowaj</span> <b>Zachowaj plik</b>: <b>Archiwum</b>. Rozwiń: wyłącz <b>Pytaj o miejsce</b>, folder docelowy <b>Na moim iPhonie → Foto Reset</b>, włącz <b>Nadpisz, jeśli plik istnieje</b>.</li>
+          <li><span class="kw">powiadomienie</span> <b>Pokaż powiadomienie</b>: <code>Galeria gotowa – wróć do Foto Reset</code></li>
+          <li>Stuknij <b>Gotowe</b>.</li>
         </ol>
       </details>
 
       <details class="g-block">
         <summary><span class="g-tag">Skrót 2</span>Foto Reset Wykonaj</summary>
         <ol class="g-steps">
-          <li>W apce Skróty przytrzymaj kafelek <b>Foto Reset Paczka</b> i wybierz <b>Duplikuj</b>. Dzięki temu wyszukiwanie zdjęć będzie identyczne w obu skrótach.</li>
-          <li>Przytrzymaj kopię, wybierz <b>Zmień nazwę</b> i wpisz dokładnie: <code>Foto Reset Wykonaj</code>. Otwórz ją.</li>
-          <li>Usuń wszystkie akcje poniżej <b>Znajdź zdjęcia</b>: pętlę „Powtórz z każdym” razem z zawartością, „Utwórz archiwum”, „Zachowaj plik” i „Pokaż powiadomienie”. Usuwasz krzyżykiem przy akcji, idąc od dołu. Mają zostać dokładnie trzy akcje: <b>Pobierz słownik z wejścia</b>, <b>Pobierz wartość słownika</b> (od), <b>Znajdź zdjęcia</b>.</li>
-          <li><span class="kw">ustaw zmienną</span> Dodaj <b>Ustaw zmienną</b>. Nazwa: <code>Zdjecia</code> (bez „ę”). Wartość: <b>Zdjęcia</b>.</li>
-          <li><span class="kw">wartość słownika</span> Dodaj <b>Pobierz wartość słownika</b>: <b>Wartość</b> dla klucza <code>lista</code> w <b>Słownik</b>.</li>
-          <li><span class="kw">powtórz</span> Dodaj <b>Powtórz z każdym</b> z wyniku poprzedniej akcji (<b>Wartość słownika</b>). Akcje do „Dodaj do zmiennej” włącznie mają być w środku pętli.</li>
-          <li><span class="kw">wartość słownika</span> <b>Pobierz wartość słownika</b>: klucz <code>i</code> w <b>Element powtórzenia</b>. Upewnij się, że ostatnie pole to „Element powtórzenia”, a nie „Słownik”.</li>
-          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: nazwa <code>Numer</code>, wartość: wynik poprzedniej akcji.</li>
+          <li>Przytrzymaj kafelek <b>Foto Reset Paczka</b> → <b>Duplikuj</b>. Przytrzymaj kopię → <b>Zmień nazwę</b> → <code>Foto Reset Wykonaj</code>. Otwórz ją.</li>
+          <li>Usuń krzyżykami wszystko poniżej <b>Znajdź zdjęcia</b>. Zostaje tylko ta jedna akcja.</li>
+          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: nazwa <code>Zdjecia</code>, wartość <b>Zdjęcia</b>.</li>
+          <li><span class="kw">słownik</span> <b>Pobierz słownik z wejścia</b>. Stuknij pole wejścia i wybierz <b>Wejście skrótu</b>.</li>
+          <li><span class="kw">wartość słownika</span> <b>Pobierz wartość słownika</b>: <b>Wartość</b> dla klucza <code>lista</code> w <b>Słownik</b>.</li>
+          <li><span class="kw">powtórz</span> <b>Powtórz z każdym</b> z <b>Wartość słownika</b>. Akcje 7–14 mają być w środku pętli.</li>
+          <li><span class="kw">wartość słownika</span> <b>Pobierz wartość słownika</b>: klucz <code>i</code> w <b>Element powtórzenia</b>.</li>
+          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: <code>Numer</code> = wynik poprzedniej akcji.</li>
           <li><span class="kw">wartość słownika</span> <b>Pobierz wartość słownika</b>: klucz <code>d</code> w <b>Element powtórzenia</b>.</li>
-          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: nazwa <code>Oczekiwana</code>, wartość: wynik poprzedniej akcji.</li>
-          <li><span class="kw">element z listy</span> Dodaj <b>Pobierz element z listy</b>. Ustaw: Pobierz <b>Element o indeksie</b>, indeks: zmienna <b>Numer</b>, z listy: zmienna <b>Zdjecia</b>.</li>
-          <li><span class="kw">formatuj datę</span> <b>Formatuj datę</b>: pole daty → <b>Element z listy</b>, stuknij go jeszcze raz → <b>Data utworzenia</b>. Format <b>Własny</b>: <code>yyyyMMdd-HHmmss</code> (dokładnie jak w skrócie 1).</li>
-          <li><span class="kw">jeżeli</span> Dodaj <b>Jeżeli</b>. Warunek: <b>Sformatowana data</b> · <b>jest</b> · zmienna <b>Oczekiwana</b>. Pojawią się belki „W przeciwnym razie” i „Koniec Jeżeli”.</li>
-          <li><span class="kw">dodaj do zmiennej</span> Między „Jeżeli” a „W przeciwnym razie” dodaj <b>Dodaj do zmiennej</b>: <b>Element z listy</b> do zmiennej <code>Zgodne</code>.</li>
-          <li><span class="kw">dodaj do zmiennej</span> Między „W przeciwnym razie” a „Koniec Jeżeli” dodaj <b>Dodaj do zmiennej</b>: zmienna <b>Oczekiwana</b> do zmiennej <code>Niezgodne</code>.</li>
-          <li class="g-note">Dalej już <b>pod</b> belką „Koniec powtarzania”.</li>
-          <li><span class="kw">szybki przegląd</span> Dodaj <b>Szybki przegląd</b> ze zmiennej <b>Zgodne</b>.</li>
-          <li><span class="kw">policz</span> Dodaj <b>Policz</b>: <b>Elementy</b> w zmiennej <b>Zgodne</b>.</li>
-          <li><span class="kw">alert</span> Dodaj <b>Pokaż alert</b> z treścią: <span class="formula">Zgodne: [Liczba]. Niezgodne: [Niezgodne]</span>. W nawiasach wstaw zmienne.</li>
-          <li>Stuknij <b>Gotowe</b>. W tej wersji skrót tylko pokazuje zdjęcia i niczego nie kasuje.</li>
+          <li><span class="kw">ustaw zmienną</span> <b>Ustaw zmienną</b>: <code>Oczekiwana</code> = wynik poprzedniej akcji.</li>
+          <li><span class="kw">element z listy</span> <b>Pobierz element z listy</b>: <b>Element o indeksie</b>, indeks <b>Numer</b>, lista <b>Zdjecia</b>.</li>
+          <li><span class="kw">formatuj datę</span> <b>Formatuj datę</b>: <b>Element z listy</b> → <b>Data utworzenia</b>, format <b>Własny</b> <code>yyyyMMdd-HHmmss</code></li>
+          <li><span class="kw">jeżeli</span> <b>Jeżeli</b>: <b>Sformatowana data</b> · <b>jest</b> · <b>Oczekiwana</b>.</li>
+          <li><span class="kw">dodaj do zmiennej</span> Pod „Jeżeli”: <b>Dodaj do zmiennej</b> <b>Element z listy</b> do <code>Zgodne</code>. Pod „W przeciwnym razie”: <b>Dodaj do zmiennej</b> <b>Oczekiwana</b> do <code>Niezgodne</code>.</li>
+          <li class="g-note">Dalej <b>pod</b> belką „Koniec powtarzania”. To jest bezpiecznik: jeśli choć jedno zdjęcie się nie zgadza, nic nie zostanie usunięte.</li>
+          <li><span class="kw">jeżeli</span> <b>Jeżeli</b>: <b>Niezgodne</b> · <b>ma dowolną wartość</b>.</li>
+          <li><span class="kw">alert</span> W środku: <b>Pokaż alert</b> <code>Galeria zmieniła się. Nic nie usunięto – wczytaj galerię od nowa.</code></li>
+          <li><span class="kw">zatrzymaj</span> Pod alertem: <b>Zatrzymaj ten skrót</b>. Belkę „W przeciwnym razie” zostaw pustą.</li>
+          <li><span class="kw">usuń zdjęcia</span> Pod „Koniec Jeżeli”: <b>Usuń zdjęcia</b> z <b>Zgodne</b>.</li>
+          <li>Stuknij <b>Gotowe</b>.</li>
         </ol>
       </details>
 
       <details class="g-block">
-        <summary><span class="g-tag">Pierwsze uruchomienie</span>Zgody iOS</summary>
+        <summary><span class="g-tag">Pierwsze wczytanie</span>Jak to przebiega</summary>
         <ol class="g-steps">
-          <li>Przy pierwszym „Pobierz paczkę” iOS zapyta, czy otworzyć Skróty. Stuknij <b>Otwórz</b>.</li>
-          <li>Skrót zapyta o dostęp do Zdjęć i do folderu. Wybierz <b>Zawsze zezwalaj</b>.</li>
-          <li>Przygotowanie 200 zdjęć potrwa około minuty. Nie wyłączaj ekranu, dopóki nie pojawi się powiadomienie.</li>
-          <li>Wróć do Foto Reset, stuknij <b>Wczytaj paczkę</b> i w okienku plików wybierz <b>Na moim iPhonie → Foto Reset → paczka.zip</b>.</li>
+          <li>Podłącz telefon do ładowarki. Skrót przerabia wszystkie zdjęcia, co przy 4600 sztukach potrwa kilkanaście minut. Nie blokuj ekranu i nie wychodź ze Skrótów.</li>
+          <li>Przy pierwszym uruchomieniu zezwól na dostęp do Zdjęć i folderu: <b>Zawsze zezwalaj</b>.</li>
+          <li>Po powiadomieniu wróć do Foto Reset → <b>Otwórz plik galerii</b> → <b>Na moim iPhonie → Foto Reset → galeria.zip</b>.</li>
+          <li>Od tej chwili apka pamięta wszystko. Wczytywać od nowa trzeba tylko wtedy, gdy chcesz objąć nowe zdjęcia albo bezpiecznik zgłosi zmiany w galerii.</li>
         </ol>
       </details>
     </div>
@@ -221,10 +174,35 @@
 
 </main>
 
+<div class="dock" id="dock">
+  <div class="dock-info">
+    <span class="dock-count" id="sel-count">0</span>
+    <span class="dock-label" id="sel-label">do usunięcia</span>
+  </div>
+  <button class="btn btn-gold" id="btn-delete" disabled><span>Usuń</span></button>
+</div>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet">
+    <h3 id="sheet-title"></h3>
+    <p id="sheet-text"></p>
+    <div class="sheet-btns">
+      <button class="btn btn-gold btn-wide" id="sheet-yes"><span>Tak</span></button>
+      <button class="btn btn-ghost btn-wide" id="sheet-no">Nie</button>
+    </div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" hidden>
+  <img id="viewer-img" alt="">
+  <p id="viewer-meta"></p>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="loader" id="loader" hidden>
   <div class="loader-ring"><img src="icons/logo.png" alt=""></div>
-  <p id="loader-text">Otwieram paczkę…</p>
+  <p id="loader-text">Otwieram…</p>
+  <div class="progress"><i id="loader-bar"></i></div>
 </div>
 
 <script src="zip.js"></script>
